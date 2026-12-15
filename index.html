@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#c62828">
+<title>溝通字卡板（AAC）</title>
+<meta name="claude:search" content="一個給無法說話的病人使用的溝通字卡板（AAC 輔助溝通板），使用繁體中文。點選大型字卡組成句子並以語音朗讀，頂部有紅色緊急求助按鈕，另有疼痛指數、注音鍵盤與自訂常用語。高對比大按鈕介面，支援深色模式與慢速朗讀。">
+<style>
+:root{
+  --bg:#e9edf0; --panel:#ffffff; --text:#111418; --muted:#55616c; --border:#9aa7b2;
+  --card:#ffffff; --card-border:#5c6b78; --accent:#1565c0; --accent-text:#ffffff;
+  --red:#c62828; --red-dark:#7f0000; --green:#2e7d32; --yellow:#f9c22e; --gray:#546e7a;
+  --tab:#d6dde3; --shadow:0 3px 0 rgba(0,0,0,.28);
+}
+body.dark{
+  --bg:#0f1215; --panel:#1a1f25; --text:#f6f8fa; --muted:#b9c4ce; --border:#3d4853;
+  --card:#222930; --card-border:#8ea2b4; --accent:#64b5f6; --accent-text:#08182a;
+  --tab:#2a323a; --shadow:0 3px 0 rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC","Noto Sans CJK TC",sans-serif;
+  font-size:20px;line-height:1.3;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+  padding-bottom:30px;
+}
+button{font-family:inherit;touch-action:manipulation;cursor:pointer;color:inherit;}
+button:focus-visible{outline:4px solid var(--accent);outline-offset:3px;}
+
+/* ===== 緊急按鈕區 ===== */
+#emergency{
+  position:sticky;top:0;z-index:40;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  padding:10px 12px;background:var(--bg);border-bottom:4px solid var(--red);
+}
+.emg{
+  background:var(--red);color:#fff;border:3px solid var(--red-dark);border-radius:18px;
+  min-height:88px;padding:6px 8px;font-size:27px;font-weight:900;letter-spacing:1px;
+  display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--shadow);
+}
+.emg .ico{font-size:34px;}
+.emg:active{transform:translateY(3px);box-shadow:none;filter:brightness(.88);}
+
+/* ===== 句子區 ===== */
+#sentenceArea{display:flex;gap:12px;padding:12px;}
+#sentence{
+  flex:1;min-height:150px;max-height:230px;overflow-y:auto;
+  background:var(--panel);border:4px solid var(--border);border-radius:18px;
+  padding:14px 18px;font-size:42px;font-weight:800;line-height:1.45;
+  word-break:break-all;
+}
+#sentence .placeholder{color:var(--muted);font-weight:500;font-size:28px;}
+#sentence .sep{color:var(--muted);}
+#sentence .last{background:rgba(21,101,192,.18);border-radius:8px;}
+body.dark #sentence .last{background:rgba(100,181,246,.25);}
+#sentenceBtns{display:flex;flex-direction:column;gap:10px;width:210px;}
+.sbtn{
+  flex:1;min-height:64px;border-radius:16px;border:3px solid rgba(0,0,0,.3);
+  font-size:27px;font-weight:900;box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.sbtn:active{transform:translateY(3px);box-shadow:none;}
+.sbtn.speak{background:var(--green);color:#fff;}
+.sbtn.back{background:var(--yellow);color:#1a1a1a;}
+.sbtn.clear{background:var(--gray);color:#fff;}
+
+/* ===== 設定列 ===== */
+#settings{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 12px 8px;font-size:20px;color:var(--muted);}
+#settings .grp{display:flex;align-items:center;gap:6px;}
+.pill{
+  min-height:48px;padding:6px 16px;border-radius:999px;border:3px solid var(--border);
+  background:var(--panel);font-size:20px;font-weight:700;color:var(--text);
+}
+.pill.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent);}
+
+/* ===== 分類頁籤 ===== */
+#tabs{display:flex;flex-wrap:wrap;gap:10px;padding:4px 12px 12px;}
+.tab{
+  flex:1 1 150px;min-height:72px;border-radius:16px;border:3px solid var(--border);
+  background:var(--tab);font-size:24px;font-weight:800;color:var(--text);
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;
+}
+.tab .ico{font-size:28px;}
+.tab.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent);box-shadow:var(--shadow);}
+
+/* ===== 字卡 ===== */
+#grid{padding:0 12px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;}
+.card{
+  position:relative;overflow:hidden;
+  min-height:130px;padding:10px;border-radius:18px;
+  background:var(--card);border:3px solid var(--card-border);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-size:30px;font-weight:800;text-align:center;color:var(--text);
+}
+.card .ico{font-size:44px;line-height:1;}
+.card .lbl{word-break:break-all;}
+.card:active{transform:translateY(3px);box-shadow:none;}
+.card.yes{background:#1b7a35;color:#fff;border-color:#0d4d1f;}
+.card.no{background:#b3261e;color:#fff;border-color:#6d0f0a;}
+.card.pulse{animation:pulse .35s ease-out;}
+@keyframes pulse{0%{outline:6px solid var(--accent);outline-offset:0}100%{outline:6px solid transparent;outline-offset:10px}}
+
+/* 疼痛 */
+.pain{color:#fff;border-color:rgba(0,0,0,.35);}
+.pain .num{font-size:58px;font-weight:900;line-height:1;}
+.pain .lbl{font-size:22px;}
+.painNote{grid-column:1/-1;font-size:22px;color:var(--muted);padding:4px 2px 0;}
+
+/* 注音 */
+.zysec{margin-bottom:16px;}
+.zysec h3{margin:6px 2px 8px;font-size:21px;color:var(--muted);font-weight:700;}
+.zygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;}
+.zy{
+  min-height:80px;border-radius:14px;border:3px solid var(--card-border);background:var(--card);
+  font-size:40px;font-weight:800;box-shadow:var(--shadow);color:var(--text);
+}
+.zy:active{transform:translateY(3px);box-shadow:none;}
+.zy.ini{border-color:#1565c0;}
+.zy.med{border-color:#6a1b9a;}
+.zy.fin{border-color:#2e7d32;}
+.zy.tone{border-color:#e65100;background:#fff3e0;color:#111;}
+body.dark .zy.tone{background:#3a2a17;color:#fff;}
+.zy.wide{grid-column:span 2;font-size:26px;}
+
+/* 自訂 */
+.addcard{border-style:dashed;color:var(--muted);font-size:24px;}
+.addcard .ico{font-size:40px;}
+.addcard::after{content:"";position:absolute;left:0;bottom:0;height:10px;width:0;background:var(--accent);}
+.addcard.pressing::after{width:100%;transition:width 1.5s linear;}
+.emptyNote{grid-column:1/-1;font-size:24px;color:var(--muted);padding:10px 4px;}
+
+/* ===== 緊急警示 ===== */
+#flash{position:fixed;inset:0;z-index:90;pointer-events:none;border:22px solid var(--red);display:none;animation:blink .55s steps(1) infinite;}
+#flash.show{display:block;}
+@keyframes blink{50%{border-color:transparent;}}
+#alertBg{position:fixed;inset:0;z-index:95;background:rgba(120,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px;}
+#alertBg.show{display:flex;}
+#alertBox{
+  background:#fff;color:#111;border:8px solid var(--red);border-radius:24px;
+  width:min(720px,100%);padding:24px;text-align:center;
+}
+#alertMsg{font-size:52px;font-weight:900;color:var(--red);margin:6px 0 4px;}
+#alertTime{font-size:24px;color:#333;margin-bottom:18px;}
+#alertBox .row{display:flex;gap:14px;flex-wrap:wrap;}
+#alertBox .row button{flex:1 1 220px;min-height:84px;border-radius:18px;font-size:28px;font-weight:900;border:3px solid rgba(0,0,0,.3);}
+#alertAgain{background:#fff3e0;color:#111;}
+#alertOk{background:var(--green);color:#fff;}
+
+/* ===== 管理視窗 ===== */
+#modalBg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;}
+#modalBg.show{display:flex;}
+#modal{background:var(--panel);color:var(--text);border:4px solid var(--border);border-radius:22px;width:min(760px,100%);padding:22px;user-select:text;-webkit-user-select:text;}
+#modal h2{margin:0 0 6px;font-size:30px;}
+#modal p.hint{margin:0 0 16px;color:var(--muted);font-size:19px;}
+#modal label{display:block;font-size:21px;font-weight:700;margin:12px 0 6px;}
+#modal input{
+  width:100%;font-size:28px;padding:12px 14px;border-radius:12px;border:3px solid var(--border);
+  background:var(--bg);color:var(--text);font-family:inherit;
+}
+#modal .inrow{display:flex;gap:10px;}
+#modal .inrow input#newIcon{width:120px;flex:none;text-align:center;}
+.mbtn{min-height:60px;padding:8px 22px;border-radius:14px;border:3px solid rgba(0,0,0,.25);font-size:24px;font-weight:800;}
+.mbtn.primary{background:var(--accent);color:var(--accent-text);}
+.mbtn.plain{background:var(--tab);color:var(--text);}
+.mbtn.danger{background:#b3261e;color:#fff;}
+#customList{list-style:none;margin:16px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow:auto;}
+#customList li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--border);border-radius:12px;font-size:24px;}
+#customList li span.t{flex:1;word-break:break-all;}
+#customList li button{min-height:50px;font-size:20px;padding:4px 14px;}
+.mfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:10px;}
+
+/* ===== 提示 ===== */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99;
+  background:#222;color:#fff;font-size:22px;padding:14px 22px;border-radius:14px;
+  opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center;
+}
+#toast.show{opacity:.95;}
+
+/* ===== 手機版 ===== */
+@media (max-width:760px){
+  #emergency{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px;}
+  .emg{min-height:66px;font-size:22px;}
+  .emg .ico{font-size:26px;}
+  #sentenceArea{flex-direction:column;}
+  #sentence{font-size:32px;min-height:110px;}
+  #sentenceBtns{flex-direction:row;width:auto;}
+  .sbtn{font-size:22px;min-height:62px;}
+  .tab{flex:1 1 30%;font-size:19px;min-height:62px;}
+  .tab .ico{font-size:22px;}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px;}
+  .card{min-height:112px;font-size:24px;}
+  .card .ico{font-size:36px;}
+  .zygrid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;}
+  .zy{min-height:66px;font-size:32px;}
+  #alertMsg{font-size:38px;}
+}
+</style>
+</head>
+<body>
+
+<!-- 1. 緊急按鈕 -->
+<div id="emergency" role="toolbar" aria-label="緊急求助"></div>
+
+<!-- 2. 句子組合區 -->
+<div id="sentenceArea">
+  <div id="sentence" aria-live="polite"></div>
+  <div id="sentenceBtns">
+    <button class="sbtn speak" id="btnSpeak">🔊 朗讀整句</button>
+    <button class="sbtn back" id="btnBack">⌫ 退格刪除</button>
+    <button class="sbtn clear" id="btnClear">✖ 全部清除</button>
+  </div>
+</div>
+
+<!-- 設定列 -->
+<div id="settings">
+  <div class="grp">語速：
+    <button class="pill" id="rateNormal">正常</button>
+    <button class="pill" id="rateSlow">慢速</button>
+  </div>
+  <button class="pill" id="btnDark">🌙 深色模式</button>
+  <button class="pill" id="btnFull">⛶ 全螢幕</button>
+</div>
+
+<!-- 3. 分類頁籤 -->
+<div id="tabs" role="tablist"></div>
+<div id="grid"></div>
+
+<!-- 緊急警示 -->
+<div id="flash"></div>
+<div id="alertBg">
+  <div id="alertBox" role="alertdialog" aria-live="assertive">
+    <div style="font-size:30px;font-weight:900;">⚠️ 病人緊急求助</div>
+    <div id="alertMsg"></div>
+    <div id="alertTime"></div>
+    <div class="row">
+      <button id="alertAgain">🔊 再唸一次</button>
+      <button id="alertOk">✔ 照護者已知悉，關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自訂字卡管理 -->
+<div id="modalBg">
+  <div id="modal">
+    <h2>⭐ 自訂常用語管理</h2>
+    <p class="hint">照護者／家屬專用。新增的字卡會存在這台裝置的瀏覽器中。</p>
+    <label for="newText">字卡文字（例如：女兒小美、我的眼鏡、看電視）</label>
+    <input id="newText" maxlength="30" placeholder="請輸入文字" autocomplete="off">
+    <label for="newIcon">圖示（可留空，可輸入一個表情符號）</label>
+    <div class="inrow">
+      <input id="newIcon" maxlength="4" placeholder="⭐" autocomplete="off">
+      <button class="mbtn primary" id="btnAdd" style="flex:1">＋ 加入字卡</button>
+    </div>
+    <ul id="customList"></ul>
+    <div class="mfoot"><button class="mbtn plain" id="btnClose">完成，關閉</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- 資料 ---------- */
+const EMERGENCY = [
+  {label:'呼吸困難 / 喘', icon:'😮‍💨', say:'我呼吸困難，很喘，請快來！'},
+  {label:'我很痛',       icon:'😖', say:'我很痛，請快來幫我！'},
+  {label:'我要抽痰',     icon:'🫁', say:'我要抽痰，請快來！'},
+  {label:'叫護理師',     icon:'🔔', say:'請叫護理師過來，請快來！'}
+];
+
+const CATS = [
+  {id:'body', name:'生理需求', icon:'💧', items:[
+    {label:'喝水',icon:'🥤'},{label:'上廁所(大號)',icon:'🚽',say:'上廁所，大號'},
+    {label:'上廁所(小號)',icon:'🚻',say:'上廁所，小號'},{label:'肚子餓',icon:'🍚'},
+    {label:'太冷',icon:'🥶'},{label:'太熱',icon:'🥵'},{label:'想睡覺',icon:'😴'},{label:'嘴巴乾',icon:'👄'}]},
+  {id:'ill', name:'身體不適', icon:'🤒', items:[
+    {label:'頭暈',icon:'💫'},{label:'想吐',icon:'🤢'},{label:'喉嚨痛',icon:'🗣️'},{label:'傷口痛',icon:'🩹'},
+    {label:'胸悶',icon:'😣'},{label:'心悸',icon:'💓'},{label:'很癢',icon:'🖐️'},{label:'麻麻的',icon:'⚡'}]},
+  {id:'care', name:'照護與動作', icon:'🛏️', items:[
+    {label:'幫我翻身',icon:'🔄'},{label:'調高床頭',icon:'⬆️'},{label:'調低床頭',icon:'⬇️'},
+    {label:'擦汗',icon:'💦'},{label:'蓋被子',icon:'🛌'},{label:'拿掉被子',icon:'🧺'},
+    {label:'開燈',icon:'💡'},{label:'關燈',icon:'🌙'},{label:'開冷氣',icon:'❄️'},{label:'關冷氣',icon:'🚫'}]},
+  {id:'med', name:'醫療與家人', icon:'👨‍⚕️', items:[
+    {label:'找醫生',icon:'👨‍⚕️'},{label:'找護理師',icon:'👩‍⚕️'},{label:'聯絡家人',icon:'📞'},
+    {label:'我想回家',icon:'🏠'},{label:'幾點了',icon:'🕐'},{label:'還要多久',icon:'⏳'},
+    {label:'謝謝',icon:'🙏'},{label:'是 / 對',icon:'✅',say:'是，對',cls:'yes'},
+    {label:'不是 / 不要',icon:'❌',say:'不是，不要',cls:'no'}]},
+  {id:'pain',   name:'疼痛指數',   icon:'📊'},
+  {id:'zhuyin', name:'注音鍵盤',   icon:'ㄅ'},
+  {id:'custom', name:'自訂常用語', icon:'⭐'}
+];
+
+const ZHUYIN = [
+  {title:'聲母', cls:'ini', keys:'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ'},
+  {title:'介音', cls:'med', keys:'ㄧㄨㄩ'},
+  {title:'韻母', cls:'fin', keys:'ㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ'}
+];
+const TONES = [
+  {k:'ˊ', name:'二聲'},{k:'ˇ', name:'三聲'},{k:'ˋ', name:'四聲'},{k:'˙', name:'輕聲'}
+];
+
+/* ---------- 儲存（localStorage，失敗時改用記憶體） ---------- */
+const store = {
+  get(key, def){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
+  set(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); return true; }catch(e){ return false; } }
+};
+const settings = Object.assign({slow:false, dark:false, tab:'body'}, store.get('aac_settings_v1', {}));
+let customCards = store.get('aac_custom_v1', []);
+function saveSettings(){ store.set('aac_settings_v1', settings); }
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+let toastTimer;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2200); }
+// 防手抖連點：0.35 秒內的重複點擊忽略
+let lastTap = 0;
+function guard(){ const n = Date.now(); if(n - lastTap < 350) return false; lastTap = n; return true; }
+function pulse(b){ b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
+
+/* ---------- 語音朗讀 ---------- */
+const hasTTS = 'speechSynthesis' in window;
+let voices = [];
+function loadVoices(){ try{ voices = speechSynthesis.getVoices() || []; }catch(e){ voices = []; } }
+if(hasTTS){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
+function pickVoice(){
+  return voices.find(v => /zh[-_]TW/i.test(v.lang))
+      || voices.find(v => /zh[-_](Hant|HK)/i.test(v.lang))
+      || voices.find(v => /^zh/i.test(v.lang)) || null;
+}
+function speak(text, rateMul){
+  if(!hasTTS){ toast('此瀏覽器不支援語音朗讀'); return; }
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-TW';
+    const v = pickVoice(); if(v) u.voice = v;
+    u.rate = (settings.slow ? 0.65 : 1.0) * (rateMul || 1);
+    u.volume = 1; u.pitch = 1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+// iOS / Android 需要第一次觸控才能啟用聲音
+let unlocked = false;
+document.addEventListener('pointerdown', function unlock(){
+  if(unlocked) return; unlocked = true;
+  try{ getAudio(); }catch(e){}
+  requestWakeLock();
+}, {once:true, capture:true});
+
+/* ---------- 提示音（Web Audio，不需外部檔案） ---------- */
+let actx = null;
+function getAudio(){
+  if(!actx){ const AC = window.AudioContext || window.webkitAudioContext; if(AC) actx = new AC(); }
+  if(actx && actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function alarmBeep(){
+  const ctx = getAudio(); if(!ctx) return;
+  const now = ctx.currentTime;
+  [0, .28, .56, .84].forEach((t, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square'; o.frequency.value = (i % 2) ? 700 : 1050;
+    g.gain.setValueAtTime(0.0001, now + t);
+    g.gain.exponentialRampToValueAtTime(0.45, now + t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.24);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now + t); o.stop(now + t + 0.26);
+  });
+}
+
+/* ---------- 螢幕常亮 ---------- */
+let wakeLock = null;
+async function requestWakeLock(){
+  try{ if('wakeLock' in navigator && !wakeLock){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', ()=>{ wakeLock = null; }); } }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') requestWakeLock(); });
+
+/* ---------- 句子組合 ---------- */
+let tokens = []; // {t: 顯示文字, s: 朗讀文字, z: 是否為注音}
+function needSep(i){ return i > 0 && !(tokens[i].z && tokens[i-1].z); }
+function renderSentence(){
+  const box = $('#sentence'); box.innerHTML = '';
+  if(!tokens.length){ box.appendChild(el('span', 'placeholder', '點選下方字卡，句子會出現在這裡')); return; }
+  tokens.forEach((tk, i) => {
+    if(needSep(i)) box.appendChild(el('span', 'sep', '，'));
+    box.appendChild(el('span', i === tokens.length - 1 ? 'tok last' : 'tok', tk.t));
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function sentenceSpeech(){
+  let out = '';
+  tokens.forEach((tk, i) => { if(needSep(i)) out += '，'; out += tk.s; });
+  return out;
+}
+function addToken(t, s, z){ tokens.push({t:t, s:s || t, z:!!z}); renderSentence(); }
+
+$('#btnSpeak').addEventListener('click', ()=>{
+  if(!guard()) return;
+  if(!tokens.length){ speak('目前沒有句子'); return; }
+  speak(sentenceSpeech());
+});
+$('#btnBack').addEventListener('click', ()=>{
+  if(!guard()) return;
+  if(!tokens.length) return;
+  tokens.pop(); renderSentence(); speak('刪除');
+});
+$('#btnClear').addEventListener('click', ()=>{
+  if(!guard()) return;
+  tokens = []; renderSentence(); speak('全部清除');
+});
+
+/* ---------- 緊急按鈕 ---------- */
+let alertTimer = null, currentAlert = null;
+function playAlarm(e){ alarmBeep(); setTimeout(()=>speak(e.say), 1100); }
+function triggerEmergency(e){
+  currentAlert = e;
+  $('#alertMsg').textContent = e.icon + ' ' + e.label;
+  const d = new Date();
+  $('#alertTime').textContent = '按下時間：' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  $('#flash').classList.add('show');
+  $('#alertBg').classList.add('show');
+  playAlarm(e);
+  clearInterval(alertTimer);
+  alertTimer = setInterval(()=>playAlarm(e), 12000); // 未處理前每 12 秒重複提醒
+  try{ if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]); }catch(err){}
+}
+function dismissAlert(){
+  clearInterval(alertTimer); alertTimer = null; currentAlert = null;
+  $('#flash').classList.remove('show'); $('#alertBg').classList.remove('show');
+  try{ speechSynthesis.cancel(); }catch(e){}
+}
+$('#alertAgain').addEventListener('click', ()=>{ if(currentAlert) playAlarm(currentAlert); });
+$('#alertOk').addEventListener('click', dismissAlert);
+
+EMERGENCY.forEach(e => {
+  const b = el('button', 'emg');
+  b.appendChild(el('span', 'ico', e.icon));
+  b.appendChild(el('span', null, e.label));
+  b.addEventListener('click', ()=>{ if(guard()) triggerEmergency(e); });
+  $('#emergency').appendChild(b);
+});
+
+/* ---------- 頁籤 ---------- */
+function renderTabs(){
+  const wrap = $('#tabs'); wrap.innerHTML = '';
+  CATS.forEach(c => {
+    const b = el('button', 'tab' + (c.id === settings.tab ? ' active' : ''));
+    b.setAttribute('role', 'tab');
+    b.appendChild(el('span', 'ico', c.icon));
+    b.appendChild(el('span', null, c.name));
+    b.addEventListener('click', ()=>{ settings.tab = c.id; saveSettings(); renderTabs(); renderGrid(); });
+    wrap.appendChild(b);
+  });
+}
+
+/* ---------- 字卡 ---------- */
+function makeCard(it){
+  const b = el('button', 'card' + (it.cls ? ' ' + it.cls : ''));
+  b.appendChild(el('span', 'ico', it.icon || ''));
+  b.appendChild(el('span', 'lbl', it.label));
+  b.addEventListener('click', ()=>{
+    if(!guard()) return;
+    const say = it.say || it.label;
+    addToken(it.label, say); speak(say); pulse(b);
+  });
+  return b;
+}
+
+function renderPain(g){
+  for(let i = 1; i <= 10; i++){
+    const hue = Math.round(125 - (i - 1) * 13.5);
+    const b = el('button', 'card pain');
+    b.style.background = 'hsl(' + hue + ',72%,' + (i < 4 ? 32 : 38) + '%)';
+    b.appendChild(el('span', 'num', String(i)));
+    const note = i === 1 ? '分・輕微' : i === 5 ? '分・中等' : i === 10 ? '分・最痛' : '分';
+    b.appendChild(el('span', 'lbl', note));
+    b.addEventListener('click', ()=>{
+      if(!guard()) return;
+      const t = '疼痛程度 ' + i + ' 分';
+      addToken(t, '疼痛程度' + i + '分'); speak('疼痛程度' + i + '分'); pulse(b);
+    });
+    g.appendChild(b);
+  }
+  g.appendChild(el('div', 'painNote', '1 分＝有一點痛　5 分＝中等疼痛　10 分＝痛到無法忍受'));
+}
+
+function renderZhuyin(g){
+  g.className = '';
+  const addSec = (title, buttons) => {
+    const sec = el('div', 'zysec'); sec.appendChild(el('h3', null, title));
+    const grid = el('div', 'zygrid'); buttons.forEach(b => grid.appendChild(b));
+    sec.appendChild(grid); g.appendChild(sec);
+  };
+  ZHUYIN.forEach(group => {
+    const btns = Array.from(group.keys).map(k => {
+      const b = el('button', 'zy ' + group.cls, k);
+      b.addEventListener('click', ()=>{ if(!guard()) return; addToken(k, k, true); speak(k); pulse(b); });
+      return b;
+    });
+    addSec(group.title + '（' + group.keys.length + '）', btns);
+  });
+  const tb = TONES.map(t => {
+    const b = el('button', 'zy tone', t.k);
+    b.setAttribute('aria-label', t.name);
+    b.addEventListener('click', ()=>{ if(!guard()) return; addToken(t.k, '', true); speak(t.name); pulse(b); });
+    return b;
+  });
+  const sp = el('button', 'zy tone wide', '空格／一聲');
+  sp.addEventListener('click', ()=>{ if(!guard()) return; addToken('　', ' ', true); speak('空格'); pulse(sp); });
+  tb.push(sp);
+  addSec('聲調', tb);
+}
+
+function setupLongPress(target, ms, onLong, onShort){
+  let timer = null, fired = false;
+  const cancel = () => { clearTimeout(timer); target.classList.remove('pressing'); };
+  target.addEventListener('pointerdown', ()=>{
+    fired = false; target.classList.add('pressing');
+    timer = setTimeout(()=>{ fired = true; target.classList.remove('pressing'); onLong(); }, ms);
+  });
+  target.addEventListener('pointerup', ()=>{ if(!fired){ cancel(); if(onShort) onShort(); } });
+  target.addEventListener('pointerleave', cancel);
+  target.addEventListener('pointercancel', cancel);
+  target.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function renderCustom(g){
+  if(!customCards.length) g.appendChild(el('div', 'emptyNote', '尚未新增自訂字卡。請照護者長按下方「＋ 新增字卡」按鈕 1.5 秒來新增。'));
+  customCards.forEach(c => g.appendChild(makeCard({label:c.text, icon:c.icon || '⭐'})));
+  const add = el('button', 'card addcard');
+  add.appendChild(el('span', 'ico', '＋'));
+  add.appendChild(el('span', 'lbl', '新增字卡'));
+  add.appendChild(el('span', null, '（照護者長按）'));
+  add.lastChild.style.fontSize = '17px';
+  setupLongPress(add, 1500, openModal, ()=>toast('照護者專用：請按住不放 1.5 秒'));
+  g.appendChild(add);
+}
+
+function renderGrid(){
+  const g = $('#grid'); g.innerHTML = ''; g.className = 'grid';
+  const cat = CATS.find(c => c.id === settings.tab) || CATS[0];
+  if(cat.items) cat.items.forEach(it => g.appendChild(makeCard(it)));
+  else if(cat.id === 'pain') renderPain(g);
+  else if(cat.id === 'zhuyin') renderZhuyin(g);
+  else renderCustom(g);
+}
+
+/* ---------- 自訂字卡管理 ---------- */
+function saveCustom(){
+  if(!store.set('aac_custom_v1', customCards)) toast('無法儲存到這台裝置（可能是私密瀏覽模式），關閉頁面後會消失');
+}
+function renderCustomList(){
+  const ul = $('#customList'); ul.innerHTML = '';
+  if(!customCards.length){ ul.appendChild(el('li', null, '（目前沒有自訂字卡）')); return; }
+  customCards.forEach((c, idx) => {
+    const li = el('li');
+    li.appendChild(el('span', null, c.icon || '⭐'));
+    li.appendChild(el('span', 't', c.text));
+    const del = el('button', 'mbtn plain', '刪除');
+    let armed = false;
+    del.addEventListener('click', ()=>{
+      if(!armed){ armed = true; del.textContent = '確定刪除？'; del.className = 'mbtn danger';
+        setTimeout(()=>{ if(armed){ armed = false; del.textContent = '刪除'; del.className = 'mbtn plain'; } }, 3000); return; }
+      customCards.splice(idx, 1); saveCustom(); renderCustomList(); renderGrid();
+    });
+    li.appendChild(del); ul.appendChild(li);
+  });
+}
+function openModal(){
+  $('#newText').value = ''; $('#newIcon').value = '';
+  renderCustomList(); $('#modalBg').classList.add('show');
+  setTimeout(()=>$('#newText').focus(), 50);
+}
+function closeModal(){ $('#modalBg').classList.remove('show'); renderGrid(); }
+$('#btnAdd').addEventListener('click', ()=>{
+  const text = $('#newText').value.trim();
+  if(!text){ toast('請先輸入字卡文字'); return; }
+  const icon = $('#newIcon').value.trim();
+  customCards.push({id: Date.now(), text: text, icon: icon});
+  saveCustom(); renderCustomList(); renderGrid();
+  $('#newText').value = ''; $('#newIcon').value = '';
+  toast('已加入：' + text); $('#newText').focus();
+});
+$('#newText').addEventListener('keydown', e => { if(e.key === 'Enter') $('#btnAdd').click(); });
+$('#btnClose').addEventListener('click', closeModal);
+
+/* ---------- 設定 ---------- */
+function applySettings(){
+  document.body.classList.toggle('dark', settings.dark);
+  $('#rateNormal').classList.toggle('on', !settings.slow);
+  $('#rateSlow').classList.toggle('on', settings.slow);
+  $('#btnDark').classList.toggle('on', settings.dark);
+  $('#btnDark').textContent = settings.dark ? '☀️ 淺色模式' : '🌙 深色模式';
+}
+$('#rateNormal').addEventListener('click', ()=>{ settings.slow = false; saveSettings(); applySettings(); speak('正常語速'); });
+$('#rateSlow').addEventListener('click', ()=>{ settings.slow = true; saveSettings(); applySettings(); speak('慢速'); });
+$('#btnDark').addEventListener('click', ()=>{ settings.dark = !settings.dark; saveSettings(); applySettings(); });
+$('#btnFull').addEventListener('click', ()=>{
+  try{
+    const d = document, de = d.documentElement;
+    if(d.fullscreenElement || d.webkitFullscreenElement){ (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+    else if(de.requestFullscreen){ de.requestFullscreen(); }
+    else if(de.webkitRequestFullscreen){ de.webkitRequestFullscreen(); }
+    else toast('此裝置不支援全螢幕，可用「加入主畫面」開啟');
+  }catch(e){ toast('無法切換全螢幕'); }
+});
+
+/* ---------- 啟動 ---------- */
+applySettings();
+renderSentence();
+renderTabs();
+renderGrid();
+if(!hasTTS) toast('此瀏覽器不支援語音朗讀，建議使用 Chrome 或 Safari');
+})();
+</script>
+</body>
+</html>
