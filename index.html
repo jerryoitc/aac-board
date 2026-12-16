@@ -7,7 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#c62828">
 <title>溝通字卡板（AAC）</title>
-<meta name="claude:search" content="一個給無法說話的病人使用的溝通字卡板（AAC 輔助溝通板），使用繁體中文。點選大型字卡組成句子並以語音朗讀，頂部有紅色緊急求助按鈕，另有疼痛指數、注音鍵盤與自訂常用語。高對比大按鈕介面，支援深色模式與慢速朗讀。">
+<meta name="claude:search" content="一個給無法說話的病人使用的溝通字卡板（AAC 輔助溝通板），使用繁體中文。點選大型字卡組成句子並以語音朗讀，頂部有紅色緊急求助按鈕，另有疼痛指數、注音鍵盤與自訂常用語。可用前鏡頭眼控：閉眼選擇、自動掃描或看方向移動。高對比大按鈕介面，支援深色模式與慢速朗讀。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --bg:#e9edf0; --panel:#ffffff; --text:#111418; --muted:#55616c; --border:#9aa7b2;
@@ -183,6 +185,57 @@ body.dark .zy.tone{background:#3a2a17;color:#fff;}
 }
 #toast.show{opacity:.95;}
 
+/* ===== 眼控 ===== */
+.emg,.sbtn,.tab,.card,.zy,#alertBox button{scroll-margin-top:130px;scroll-margin-bottom:110px;}
+.eyefocus{outline:9px solid #ffb300 !important;outline-offset:3px;position:relative;z-index:6;transform:scale(1.05);box-shadow:0 0 0 16px rgba(255,179,0,.35) !important;}
+.eyegrp{outline:7px dashed #ffb300 !important;outline-offset:3px;}
+#eyeChip{
+  position:fixed;left:12px;bottom:12px;z-index:70;display:none;align-items:center;gap:12px;
+  background:#111;color:#fff;border:4px solid #ffb300;border-radius:999px;padding:8px 20px 8px 8px;
+  font-size:22px;font-weight:800;max-width:calc(100vw - 200px);box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+#eyeChip.show{display:flex;}
+body.eyeon{padding-bottom:190px;}
+body.eyeon .emg,body.eyeon .sbtn,body.eyeon .tab,body.eyeon .card,body.eyeon .zy{scroll-margin-bottom:200px;}
+#eyeChip.noface{border-color:#9e9e9e;}
+#eyeRing{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:24px;
+  background:conic-gradient(#ffb300 calc(var(--p,0) * 360deg), #444 0deg);}
+#eyeRing.ready{background:#2e7d32;}
+#eyeRing.over{background:#757575;}
+#eyeChipText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#eyePrev{position:fixed;right:12px;bottom:12px;z-index:70;width:176px;background:#111;color:#fff;border-radius:14px;
+  overflow:hidden;border:3px solid #444;font-size:15px;display:none;}
+#eyePrev.show{display:block;}
+#eyePrev.mini{width:40px;height:30px;opacity:.01;pointer-events:none;border:0;}
+#eyeVideo{width:100%;display:block;transform:scaleX(-1);aspect-ratio:4/3;object-fit:cover;background:#000;}
+#eyePrev .meta{padding:6px 8px;line-height:1.4;}
+#eyeBar{height:10px;background:#333;border-radius:5px;position:relative;margin-top:4px;}
+#eyeBarFill{position:absolute;left:0;top:0;bottom:0;width:0;background:#4fc3f7;border-radius:5px;}
+#eyeBarThr{position:absolute;top:-3px;bottom:-3px;width:3px;background:#ffb300;}
+#eyeBg{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;}
+#eyeBg.show{display:flex;}
+#eyeSheet{background:var(--panel);color:var(--text);border:4px solid var(--border);border-radius:22px;width:min(780px,100%);padding:22px;}
+#eyeSheet h2{margin:0 0 6px;font-size:30px;}
+#eyeSheet h3{margin:18px 0 8px;font-size:22px;}
+#eyeSheet .hint{margin:0 0 12px;color:var(--muted);font-size:19px;line-height:1.5;}
+#eyeStatus{font-size:21px;font-weight:700;padding:12px 14px;border-radius:12px;background:var(--bg);border:2px solid var(--border);margin-bottom:12px;line-height:1.5;}
+.erow{display:flex;flex-wrap:wrap;gap:10px;}
+.erow .mbtn{flex:1 1 220px;}
+.rng{margin:12px 0;}
+.rng label{display:flex;justify-content:space-between;gap:10px;font-size:20px;font-weight:700;}
+.rng label b{color:var(--accent);}
+.rng input{width:100%;height:44px;accent-color:var(--accent);}
+.tgl{display:flex;align-items:center;gap:12px;font-size:20px;margin:10px 0;min-height:44px;}
+.tgl input{width:30px;height:30px;accent-color:var(--accent);flex:none;}
+#calib{position:fixed;inset:0;z-index:98;background:#0b0e12;color:#fff;display:none;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:20px;gap:22px;}
+#calib.show{display:flex;}
+#calibIcon{font-size:120px;line-height:1;}
+#calibText{font-size:42px;font-weight:900;}
+#calibBar{width:min(600px,80vw);height:18px;background:#333;border-radius:9px;overflow:hidden;}
+#calibFill{height:100%;width:0;background:#ffb300;}
+#calibCancel{min-height:64px;padding:8px 30px;border-radius:16px;border:3px solid #777;background:#222;color:#fff;font-size:24px;font-weight:800;}
+
 /* ===== 手機版 ===== */
 @media (max-width:760px){
   #emergency{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px;}
@@ -200,6 +253,10 @@ body.dark .zy.tone{background:#3a2a17;color:#fff;}
   .zygrid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;}
   .zy{min-height:66px;font-size:32px;}
   #alertMsg{font-size:38px;}
+  .emg,.sbtn,.tab,.card,.zy{scroll-margin-top:190px;}
+  #eyeChip{font-size:18px;max-width:calc(100vw - 150px);}
+  #eyePrev{width:120px;font-size:13px;}
+  #calibText{font-size:32px;}
 }
 </style>
 </head>
@@ -212,9 +269,9 @@ body.dark .zy.tone{background:#3a2a17;color:#fff;}
 <div id="sentenceArea">
   <div id="sentence" aria-live="polite"></div>
   <div id="sentenceBtns">
-    <button class="sbtn speak" id="btnSpeak">🔊 朗讀整句</button>
-    <button class="sbtn back" id="btnBack">⌫ 退格刪除</button>
-    <button class="sbtn clear" id="btnClear">✖ 全部清除</button>
+    <button class="sbtn speak" id="btnSpeak" aria-label="朗讀整句">🔊 朗讀整句</button>
+    <button class="sbtn back" id="btnBack" aria-label="退格刪除">⌫ 退格刪除</button>
+    <button class="sbtn clear" id="btnClear" aria-label="全部清除">✖ 全部清除</button>
   </div>
 </div>
 
@@ -226,6 +283,7 @@ body.dark .zy.tone{background:#3a2a17;color:#fff;}
   </div>
   <button class="pill" id="btnDark">🌙 深色模式</button>
   <button class="pill" id="btnFull">⛶ 全螢幕</button>
+  <button class="pill" id="btnEye">👁 眼控</button>
 </div>
 
 <!-- 3. 分類頁籤 -->
@@ -261,6 +319,49 @@ body.dark .zy.tone{background:#3a2a17;color:#fff;}
     <ul id="customList"></ul>
     <div class="mfoot"><button class="mbtn plain" id="btnClose">完成，關閉</button></div>
   </div>
+</div>
+
+<!-- 眼控 -->
+<button id="eyeChip" aria-live="polite"><span id="eyeRing">👁</span><span id="eyeChipText"></span></button>
+<div id="eyePrev">
+  <video id="eyeVideo" playsinline muted autoplay></video>
+  <div class="meta">
+    <div id="eyeFace">—</div>
+    <div id="eyeBar"><div id="eyeBarFill"></div><div id="eyeBarThr"></div></div>
+    <div id="eyeDir">方向：—</div>
+  </div>
+</div>
+
+<div id="eyeBg">
+  <div id="eyeSheet" role="dialog" aria-label="眼控設定">
+    <h2>👁 眼控（動眼偵測）</h2>
+    <p class="hint">給無法用手點選的病人使用：平板／手機的前鏡頭偵測眼睛，<b>刻意閉眼約 1 秒再張開</b>就是「選擇」。一般眨眼不會觸發。影像只在這台裝置上即時分析，不錄影、不上傳。</p>
+    <div id="eyeStatus">眼控未啟動</div>
+    <div class="erow">
+      <button class="mbtn primary" id="eyeStart">▶ 啟動眼控</button>
+      <button class="mbtn plain" id="eyeCal">🎯 校正（約 30 秒）</button>
+    </div>
+    <h3>操作方式</h3>
+    <div class="erow">
+      <button class="pill" data-mode="scan">眨眼掃描（建議）</button>
+      <button class="pill" data-mode="gaze">看方向移動</button>
+    </div>
+    <p class="hint" id="modeHint" style="margin-top:10px"></p>
+    <div id="eyeRanges"></div>
+    <div id="eyeToggles"></div>
+    <p class="hint">擺放建議：平板放在病人臉部正前方約 40–60 公分，臉要在畫面中、光線從前方來，避免背光。第一次使用需要網路下載辨識模型（約 4 MB），之後可離線使用。</p>
+    <div class="mfoot">
+      <button class="mbtn plain" id="eyeCalClear">清除校正</button>
+      <button class="mbtn primary" id="eyeClose">完成，關閉</button>
+    </div>
+  </div>
+</div>
+
+<div id="calib">
+  <div id="calibIcon">●</div>
+  <div id="calibText">準備校正</div>
+  <div id="calibBar"><div id="calibFill"></div></div>
+  <button id="calibCancel">取消校正</button>
 </div>
 
 <div id="toast"></div>
@@ -615,12 +716,474 @@ $('#btnFull').addEventListener('click', ()=>{
   }catch(e){ toast('無法切換全螢幕'); }
 });
 
+/* =====================================================
+   眼控（動眼偵測）：MediaPipe Face Landmarker 臉部表情係數
+   - 刻意閉眼 blinkMs ~ maxBlinkMs 後張開 = 選擇
+   - 眨眼掃描：自動輪流框選「區塊 → 項目」
+   - 看方向移動：往上下左右看，移動選擇框
+   ===================================================== */
+const MP_VER = '1.2.3';
+const MP_BASES = ['./vendor/tasks-vision/', 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER + '/'];
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+const eyeCfg = Object.assign({
+  mode:'scan', scanMs:2000, blinkMs:800, maxBlinkMs:4000, gazeHoldMs:500, sens:0.5,
+  speakScan:false, preview:true, autoStart:false
+}, store.get('aac_eye_v1', {}));
+function saveEye(){ store.set('aac_eye_v1', eyeCfg); }
+const DEF_CAL = {open:0.15, closed:0.75, hc:0, hl:0.45, hr:-0.45, vc:0, vu:0.3, vd:-0.3};
+let calib = store.get('aac_eyecal_v1', null);
+const cal = () => calib || DEF_CAL;
+
+const E = {
+  on:false, sim:false, loading:false, lm:null, stream:null, raf:0, lastDetect:0, lastVT:-1, errs:0,
+  face:false, sm:null, closedSince:0, closedTarget:null, cue:false,
+  level:0, gi:0, ii:0, passes:0, lastStep:0, wasSingle:false, focus:null, shown:'',
+  gEl:null, dir:null, dirSince:0, dirFired:false, cal:null
+};
+const video = $('#eyeVideo');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const median = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+
+function tone(freq, dur, vol){
+  const ctx = getAudio(); if(!ctx) return;
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+
+/* ---- 載入辨識模型 ---- */
+async function loadLandmarker(){
+  let mod = null, base = null, lastErr = null;
+  for(const b of MP_BASES){
+    try{ mod = await import(b + 'vision_bundle.mjs'); base = b; break; }catch(e){ lastErr = e; }
+  }
+  if(!mod) throw new Error('無法載入辨識程式，第一次使用請先連上網路。(' + (lastErr && lastErr.message) + ')');
+  const fileset = await mod.FilesetResolver.forVisionTasks(base + 'wasm');
+  const opts = d => ({baseOptions:{modelAssetPath:MODEL_URL, delegate:d}, runningMode:'VIDEO', numFaces:1, outputFaceBlendshapes:true});
+  try{ return await mod.FaceLandmarker.createFromOptions(fileset, opts('GPU')); }
+  catch(e){
+    try{ return await mod.FaceLandmarker.createFromOptions(fileset, opts('CPU')); }
+    catch(e2){ throw new Error('無法下載臉部辨識模型，第一次使用請先連上網路。'); }
+  }
+}
+
+/* ---- 從表情係數取出：閉眼程度、水平/垂直視線 ---- */
+function readSignals(bs){
+  const m = {}; bs.categories.forEach(c => { m[c.categoryName] = c.score; });
+  const g = k => m[k] || 0;
+  return {
+    face:true,
+    blink:(g('eyeBlinkLeft') + g('eyeBlinkRight')) / 2,
+    h:(g('eyeLookOutLeft') + g('eyeLookInRight')) / 2 - (g('eyeLookInLeft') + g('eyeLookOutRight')) / 2,
+    v:(g('eyeLookUpLeft') + g('eyeLookUpRight')) / 2 - (g('eyeLookDownLeft') + g('eyeLookDownRight')) / 2
+  };
+}
+function blinkThr(){ const c = cal(); return c.open + (c.closed - c.open) * 0.5; }
+function classify(s){
+  const c = cal();
+  const closed = s.blink > blinkThr();
+  let dir = null;
+  if(!closed){
+    const f = (t, x, c0) => (t - c0) === 0 ? 0 : (x - c0) / (t - c0);
+    const cand = [['left', f(c.hl, s.h, c.hc)], ['right', f(c.hr, s.h, c.hc)], ['up', f(c.vu, s.v, c.vc)], ['down', f(c.vd, s.v, c.vc)]];
+    cand.sort((a, b) => b[1] - a[1]);
+    if(cand[0][1] >= eyeCfg.sens) dir = cand[0][0];
+  }
+  return {closed:closed, dir:dir};
+}
+
+/* ---- 可選項目 ---- */
+const isShown = sel => $(sel).classList.contains('show');
+function paused(){ return isShown('#modalBg') || isShown('#eyeBg') || !!E.cal; }
+function labelOf(el){
+  if(el.getAttribute('aria-label')) return el.getAttribute('aria-label');
+  const n = el.querySelector('.num'); if(n) return n.textContent + '分';
+  const l = el.querySelector('.lbl'); if(l) return l.textContent;
+  const sp = el.querySelectorAll('span'); if(sp.length > 1) return sp[sp.length - 1].textContent;
+  return el.textContent.trim();
+}
+function gridButtons(){ return Array.from(document.querySelectorAll('#grid button')).filter(b => !b.classList.contains('addcard')); }
+function getGroups(){
+  if(isShown('#alertBg')) return [{name:'緊急警示', els:[$('#alertAgain'), $('#alertOk')]}];
+  const gs = [
+    {name:'緊急求助', els:Array.from(document.querySelectorAll('#emergency .emg'))},
+    {name:'句子操作', els:[$('#btnSpeak'), $('#btnBack'), $('#btnClear')]},
+    {name:'切換分類', els:Array.from(document.querySelectorAll('#tabs .tab'))}
+  ];
+  const rows = [];
+  gridButtons().forEach(b => {
+    const y = Math.round(b.getBoundingClientRect().top + window.scrollY);
+    const row = rows.find(r => Math.abs(r.y - y) < 12);
+    if(row) row.els.push(b); else rows.push({y:y, els:[b]});
+  });
+  rows.sort((a, b) => a.y - b.y).forEach((r, i) => gs.push({name:'第 ' + (i + 1) + ' 排', els:r.els}));
+  return gs;
+}
+function allTargets(){
+  if(isShown('#alertBg')) return [$('#alertAgain'), $('#alertOk')];
+  return Array.from(document.querySelectorAll('#emergency .emg, #sentenceBtns .sbtn, #tabs .tab')).concat(gridButtons());
+}
+
+/* ---- 畫面標示 ---- */
+function clearMarks(){ document.querySelectorAll('.eyefocus,.eyegrp').forEach(x => x.classList.remove('eyefocus', 'eyegrp')); }
+function inView(el){
+  if(el.closest('#emergency')) return true;
+  const r = el.getBoundingClientRect(), top = $('#emergency').getBoundingClientRect().bottom;
+  return r.top >= top && r.bottom <= window.innerHeight - 170;
+}
+let chipText = '';
+function setChip(t){ if(t !== chipText){ chipText = t; $('#eyeChipText').textContent = t; } }
+function setRing(p, state){
+  const r = $('#eyeRing');
+  r.style.setProperty('--p', String(Math.max(0, Math.min(1, p))));
+  r.classList.toggle('ready', state === 'ready');
+  r.classList.toggle('over', state === 'over');
+  r.textContent = state === 'ready' ? '✔' : state === 'over' ? '💤' : '👁';
+}
+function render(groups){
+  clearMarks();
+  let text = '', say = '', target = null;
+  if(eyeCfg.mode === 'gaze'){
+    if(E.gEl){ target = E.gEl; target.classList.add('eyefocus'); say = labelOf(target); text = say + '（看方向移動・閉眼選擇）'; }
+    E.focus = E.gEl ? {kind:'item', el:E.gEl} : null;
+  }else{
+    const g = groups[E.gi]; if(!g) return;
+    if(E.level === 0){
+      g.els.forEach(x => x.classList.add('eyegrp')); target = g.els[0];
+      say = g.name; text = g.name + '（閉眼進入）';
+      E.focus = {kind:'group', gi:E.gi};
+    }else{
+      target = g.els[E.ii]; if(!target) return;
+      target.classList.add('eyefocus'); say = labelOf(target); text = g.name + '：' + say + '（閉眼選擇）';
+      E.focus = {kind:'item', el:target};
+    }
+  }
+  setChip(text);
+  const key = say + '|' + E.level + '|' + E.gi + '|' + E.ii + '|' + eyeCfg.mode;
+  if(key !== E.shown){
+    E.shown = key;
+    if(target && !inView(target)) target.scrollIntoView({block:'nearest', behavior:'smooth'});
+    if(eyeCfg.speakScan && say && !isShown('#alertBg')) speak(say);
+  }
+}
+
+/* ---- 掃描模式 ---- */
+function scanStep(now, groups){
+  const single = groups.length === 1;
+  if(single && (E.level !== 1 || E.gi !== 0)){ E.level = 1; E.gi = 0; E.ii = 0; E.passes = 0; E.lastStep = now; }
+  if(!single && E.wasSingle){ E.level = 0; E.gi = 0; E.lastStep = now; }
+  E.wasSingle = single;
+  if(E.gi >= groups.length){ E.gi = 0; E.level = 0; }
+  if(E.level === 1 && E.ii >= groups[E.gi].els.length) E.ii = 0;
+  if(now - E.lastStep >= eyeCfg.scanMs){
+    E.lastStep = now;
+    if(E.level === 0) E.gi = (E.gi + 1) % groups.length;
+    else{
+      E.ii++;
+      if(E.ii >= groups[E.gi].els.length){
+        E.ii = 0;
+        if(++E.passes >= 2 && !single){ E.level = 0; E.passes = 0; } // 兩輪沒選就回到區塊層
+      }
+    }
+  }
+}
+
+/* ---- 看方向模式 ---- */
+function posOf(el){
+  const r = el.getBoundingClientRect();
+  const sticky = !!el.closest('#emergency');
+  return {x:r.left + r.width / 2, y:r.top + r.height / 2 + (sticky ? 0 : window.scrollY)};
+}
+function spatialNext(from, dir, items){
+  const p0 = posOf(from); let best = null, bs = Infinity;
+  items.forEach(el => {
+    if(el === from) return;
+    const p = posOf(el), dx = p.x - p0.x, dy = p.y - p0.y;
+    let main, side;
+    if(dir === 'left'){ main = -dx; side = Math.abs(dy); }
+    else if(dir === 'right'){ main = dx; side = Math.abs(dy); }
+    else if(dir === 'up'){ main = -dy; side = Math.abs(dx); }
+    else { main = dy; side = Math.abs(dx); }
+    if(main <= 8) return;
+    const score = main + side * 2.5;
+    if(score < bs){ bs = score; best = el; }
+  });
+  return best;
+}
+function gazeStep(dir, now){
+  const items = allTargets();
+  if(!E.gEl || !E.gEl.isConnected || items.indexOf(E.gEl) < 0) E.gEl = isShown('#alertBg') ? items[1] : (gridButtons()[0] || items[0]);
+  if(dir !== E.dir){ E.dir = dir; E.dirSince = now; E.dirFired = false; }
+  if(dir && !E.dirFired && now - E.dirSince >= eyeCfg.gazeHoldMs){
+    E.dirFired = true; // 必須先回到正前方，才會再移動
+    const nx = spatialNext(E.gEl, dir, items);
+    if(nx){ E.gEl = nx; tone(520, .06, .15); }
+  }
+}
+
+/* ---- 選擇 ---- */
+function select(t, now){
+  if(!t) return;
+  if(t.kind === 'group'){
+    if(!getGroups()[t.gi]) return;
+    E.gi = t.gi; E.level = 1; E.ii = 0; E.passes = 0; E.lastStep = now;
+    tone(660, .1); setTimeout(() => tone(880, .1), 120);
+    return;
+  }
+  const el = t.el; if(!el || !el.isConnected) return;
+  lastTap = 0; el.click();
+  if(eyeCfg.mode === 'scan'){ E.level = 0; E.gi = 0; E.passes = 0; }
+  E.lastStep = now;
+}
+
+/* ---- 每一幀的處理 ---- */
+function updatePreview(s, st){
+  $('#eyeFace').textContent = s ? (st.closed ? '眼睛：閉上' : '眼睛：張開') : '找不到臉部';
+  $('#eyeBarFill').style.width = s ? Math.round(Math.min(1, s.blink) * 100) + '%' : '0%';
+  $('#eyeBarThr').style.left = Math.round(blinkThr() * 100) + '%';
+  const names = {left:'← 左', right:'右 →', up:'↑ 上', down:'↓ 下'};
+  $('#eyeDir').textContent = '方向：' + (s && st.dir ? names[st.dir] : '正前方');
+}
+function processSig(sig, now){
+  if(E.cal && E.cal.collecting && sig.face) E.cal.samples.push(sig);
+  if(!sig.face){
+    if(E.face){ E.face = false; updateStatus(); }
+    E.closedSince = 0; E.sm = null;
+    $('#eyeChip').classList.add('noface'); setRing(0); setChip('找不到臉部，請調整平板位置');
+    updatePreview(null, {}); clearMarks();
+    return;
+  }
+  if(!E.face){ E.face = true; E.lastStep = now; updateStatus(); }
+  $('#eyeChip').classList.remove('noface');
+  if(!E.sm) E.sm = {blink:sig.blink, h:sig.h, v:sig.v};
+  else{ E.sm.blink = E.sm.blink * 0.4 + sig.blink * 0.6; E.sm.h = E.sm.h * 0.5 + sig.h * 0.5; E.sm.v = E.sm.v * 0.5 + sig.v * 0.5; }
+  const st = classify(E.sm);
+  updatePreview(E.sm, st);
+  if(paused()){ E.closedSince = 0; setRing(0); return; }
+
+  // 閉眼計時：張開時才判定，避免睡著或休息時誤選
+  if(st.closed){
+    if(!E.closedSince){ E.closedSince = now; E.closedTarget = E.focus; E.cue = false; }
+    const d = now - E.closedSince;
+    if(d >= eyeCfg.maxBlinkMs) setRing(1, 'over');
+    else if(d >= eyeCfg.blinkMs){ if(!E.cue){ E.cue = true; tone(880, .12, .3); } setRing(1, 'ready'); }
+    else setRing(d / eyeCfg.blinkMs);
+    return; // 閉眼時掃描暫停
+  }
+  if(E.closedSince){
+    const d = now - E.closedSince, target = E.closedTarget;
+    E.closedSince = 0; setRing(0);
+    if(d >= eyeCfg.blinkMs && d < eyeCfg.maxBlinkMs) select(target, now);
+    else E.lastStep += d; // 一般眨眼：不打斷掃描節奏
+  }
+  const groups = eyeCfg.mode === 'scan' ? getGroups() : null;
+  if(eyeCfg.mode === 'scan') scanStep(now, groups); else gazeStep(st.dir, now);
+  render(groups);
+}
+function loop(){
+  if(!E.on) return;
+  const now = performance.now();
+  if(now - E.lastDetect >= 66){ // 約每秒 15 次，省電
+    E.lastDetect = now;
+    let sig = null;
+    if(E.sim) sig = window.__eyeSimSignal || {face:false};
+    else if(video.readyState >= 2 && video.currentTime !== E.lastVT){
+      E.lastVT = video.currentTime;
+      try{
+        const r = E.lm.detectForVideo(video, now);
+        sig = (r.faceBlendshapes && r.faceBlendshapes.length) ? readSignals(r.faceBlendshapes[0]) : {face:false};
+        E.errs = 0;
+      }catch(e){ if(++E.errs > 30){ updateStatus('⚠️ 辨識發生錯誤：' + e.message); } }
+    }
+    if(sig) processSig(sig, now);
+  }
+  E.raf = requestAnimationFrame(loop);
+}
+
+/* ---- 啟動 / 停止 ---- */
+function errMsg(e){
+  const n = e && e.name;
+  if(n === 'NotAllowedError') return '鏡頭權限被拒絕。請到瀏覽器（或手機設定）允許此網站使用相機後再試。';
+  if(n === 'NotFoundError' || n === 'OverconstrainedError') return '找不到前鏡頭。';
+  if(n === 'NotReadableError') return '鏡頭正被其他 App 使用中，請先關閉該 App。';
+  return (e && e.message) || String(e);
+}
+function showEyeUI(on){
+  document.body.classList.toggle('eyeon', on);
+  $('#eyeChip').classList.toggle('show', on);
+  $('#eyePrev').classList.toggle('show', on);
+  $('#eyePrev').classList.toggle('mini', on && !eyeCfg.preview);
+}
+async function startEye(opts){
+  opts = opts || {};
+  if(E.on || E.loading) return;
+  E.sim = !!opts.sim; E.loading = true;
+  showEyeUI(true); setRing(0); setChip('眼控載入中…第一次約需 10–30 秒');
+  updateStatus();
+  try{
+    if(!E.sim){
+      if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+        throw new Error('這個開啟方式無法使用鏡頭。請用 https 網址（GitHub 網址）在 Safari 或 Chrome 開啟。');
+      E.stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:640}, height:{ideal:480}}, audio:false});
+      video.srcObject = E.stream; video.muted = true;
+      try{ await video.play(); }catch(e){}
+      if(!E.lm) E.lm = await loadLandmarker();
+    }
+    E.on = true; E.loading = false;
+    E.level = 0; E.gi = 0; E.ii = 0; E.passes = 0; E.sm = null; E.shown = ''; E.gEl = null; E.face = false;
+    E.lastStep = performance.now();
+    requestWakeLock(); updateStatus();
+    E.raf = requestAnimationFrame(loop);
+    if(!calib) toast('眼控已啟動。建議先按「校正」，判斷會更準確');
+  }catch(err){
+    E.loading = false; stopEye();
+    const msg = errMsg(err); updateStatus('⚠️ ' + msg); toast(msg);
+  }
+}
+function stopEye(){
+  E.on = false; cancelAnimationFrame(E.raf);
+  if(E.stream){ E.stream.getTracks().forEach(t => t.stop()); E.stream = null; }
+  try{ video.srcObject = null; }catch(e){}
+  if(E.cal) E.cal.cancelled = true;
+  clearMarks(); showEyeUI(false); updateStatus();
+}
+
+/* ---- 校正 ---- */
+const CAL_STEPS = [
+  {k:'c', icon:'🟡', text:'請看螢幕正中間'},
+  {k:'l', icon:'⬅️', text:'請盡量往左看'},
+  {k:'r', icon:'➡️', text:'請盡量往右看'},
+  {k:'u', icon:'⬆️', text:'請盡量往上看'},
+  {k:'d', icon:'⬇️', text:'請盡量往下看'},
+  {k:'x', icon:'😌', text:'請閉上眼睛，聽到嗶聲再張開'}
+];
+async function runCalibration(){
+  if(!E.on){ await startEye(); if(!E.on) return; }
+  closeEyePanel();
+  const C = E.cal = {samples:[], collecting:false, cancelled:false};
+  $('#calib').classList.add('show');
+  const res = {}; let fail = '';
+  for(const st of CAL_STEPS){
+    if(C.cancelled) break;
+    $('#calibIcon').textContent = st.icon; $('#calibText').textContent = st.text; $('#calibFill').style.width = '0%';
+    speak(st.text, 0.9);
+    await wait(2000);
+    if(C.cancelled) break;
+    C.samples = []; C.collecting = true;
+    const T = 2500, t0 = performance.now();
+    while(performance.now() - t0 < T && !C.cancelled){
+      $('#calibFill').style.width = Math.round((performance.now() - t0) / T * 100) + '%';
+      await wait(100);
+    }
+    C.collecting = false;
+    if(C.cancelled) break;
+    if(st.k === 'x') tone(880, .25, .35);
+    if(C.samples.length < 5){ fail = '「' + st.text + '」這一步沒偵測到臉部'; break; }
+    const s = C.samples;
+    res[st.k] = {blink:median(s.map(x => x.blink)), h:median(s.map(x => x.h)), v:median(s.map(x => x.v))};
+  }
+  E.cal = null; $('#calib').classList.remove('show');
+  if(C.cancelled){ updateStatus('校正已取消'); return; }
+  if(fail){ updateStatus('⚠️ 校正失敗：' + fail + '，請調整平板位置後再試'); speak('校正失敗'); return; }
+  const c = {open:res.c.blink, closed:res.x.blink, hc:res.c.h, vc:res.c.v, hl:res.l.h, hr:res.r.h, vu:res.u.v, vd:res.d.v};
+  const weak = [];
+  if(c.closed - c.open < 0.15){ weak.push('閉眼'); c.open = DEF_CAL.open; c.closed = DEF_CAL.closed; }
+  const fix = (t, c0, def, name) => { if(Math.abs(t - c0) < 0.06){ weak.push(name); return c0 + def; } return t; };
+  c.hl = fix(c.hl, c.hc, DEF_CAL.hl, '往左'); c.hr = fix(c.hr, c.hc, DEF_CAL.hr, '往右');
+  c.vu = fix(c.vu, c.vc, DEF_CAL.vu, '往上'); c.vd = fix(c.vd, c.vc, DEF_CAL.vd, '往下');
+  if(Math.sign(c.hl - c.hc) === Math.sign(c.hr - c.hc)){ weak.push('左右'); c.hl = c.hc + DEF_CAL.hl; c.hr = c.hc + DEF_CAL.hr; }
+  if(Math.sign(c.vu - c.vc) === Math.sign(c.vd - c.vc)){ weak.push('上下'); c.vu = c.vc + DEF_CAL.vu; c.vd = c.vc + DEF_CAL.vd; }
+  calib = c; store.set('aac_eyecal_v1', calib);
+  const msg = weak.length ? '校正完成，但「' + weak.join('、') + '」的訊號偏弱，已用預設值補上；可重新校正或改用眨眼掃描。' : '✅ 校正完成！';
+  speak('校正完成'); updateStatus(msg); toast(msg.replace('✅ ', ''));
+}
+
+/* ---- 設定面板 ---- */
+const RANGES = [
+  {k:'scanMs', label:'掃描速度（每一格停留）', min:800, max:5000, step:100, fmt:v => (v / 1000).toFixed(1) + ' 秒', mode:'scan'},
+  {k:'gazeHoldMs', label:'看同一方向多久才移動', min:200, max:1500, step:50, fmt:v => (v / 1000).toFixed(2) + ' 秒', mode:'gaze'},
+  {k:'sens', label:'方向判定門檻（越低越靈敏）', min:0.25, max:0.9, step:0.05, fmt:v => Math.round(v * 100) + '%', mode:'gaze'},
+  {k:'blinkMs', label:'閉眼多久算「選擇」', min:400, max:2000, step:100, fmt:v => (v / 1000).toFixed(1) + ' 秒'},
+  {k:'maxBlinkMs', label:'閉眼超過多久視為休息（不選）', min:2000, max:10000, step:500, fmt:v => (v / 1000).toFixed(1) + ' 秒'}
+];
+const TOGGLES = [
+  {k:'speakScan', label:'掃描時唸出項目名稱（視力不好時建議開）'},
+  {k:'preview', label:'顯示鏡頭小畫面（擺位置時很有用）'},
+  {k:'autoStart', label:'打開網頁時自動啟動眼控'}
+];
+const MODE_HINT = {
+  scan:'畫面會自動輪流框選「緊急求助 → 句子操作 → 分類 → 每一排字卡」。框到想要的那一排時閉眼約 1 秒（聽到「嗶」）再張開，就會進入那一排逐張框選；框到想要的字卡時再閉眼一次即可選擇。最適合大多數病人。',
+  gaze:'病人往左／右／上／下用力看約半秒，黃色框就往那個方向移動一格；看回正前方後才能再移動。框到想要的字卡時閉眼約 1 秒再張開即選擇。需要先校正，眼球要能明顯轉動。'
+};
+function buildEyePanel(){
+  const rw = $('#eyeRanges'); rw.innerHTML = '';
+  RANGES.forEach(r => {
+    const d = el('div', 'rng'); if(r.mode) d.dataset.mode = r.mode;
+    const lb = el('label'); lb.appendChild(el('span', null, r.label));
+    const val = el('b', null, r.fmt(eyeCfg[r.k])); lb.appendChild(val);
+    const inp = el('input'); inp.type = 'range'; inp.min = r.min; inp.max = r.max; inp.step = r.step; inp.value = eyeCfg[r.k];
+    inp.setAttribute('aria-label', r.label);
+    inp.addEventListener('input', () => {
+      let v = Number(inp.value);
+      if(r.k === 'maxBlinkMs' && v <= eyeCfg.blinkMs){ v = eyeCfg.blinkMs + 500; }
+      eyeCfg[r.k] = v; val.textContent = r.fmt(v); saveEye();
+    });
+    d.appendChild(lb); d.appendChild(inp); rw.appendChild(d);
+  });
+  const tw = $('#eyeToggles'); tw.innerHTML = '';
+  TOGGLES.forEach(t => {
+    const lb = el('label', 'tgl'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!eyeCfg[t.k];
+    cb.addEventListener('change', () => { eyeCfg[t.k] = cb.checked; saveEye(); if(t.k === 'preview' && E.on) showEyeUI(true); });
+    lb.appendChild(cb); lb.appendChild(el('span', null, t.label)); tw.appendChild(lb);
+  });
+  syncMode();
+}
+function syncMode(){
+  document.querySelectorAll('#eyeSheet [data-mode]').forEach(x => {
+    if(x.classList.contains('pill')) x.classList.toggle('on', x.dataset.mode === eyeCfg.mode);
+    else x.style.display = x.dataset.mode === eyeCfg.mode ? '' : 'none';
+  });
+  $('#modeHint').textContent = MODE_HINT[eyeCfg.mode];
+}
+function updateStatus(extra){
+  const parts = [];
+  if(E.loading) parts.push('⏳ 載入中…（需允許使用相機）');
+  else if(E.on) parts.push('✅ 眼控運作中・' + (E.face ? '有偵測到臉部' : '目前找不到臉部'));
+  else parts.push('眼控未啟動');
+  parts.push(calib ? '已校正' : '尚未校正（目前用預設值，建議校正）');
+  $('#eyeStatus').textContent = parts.join('　｜　') + (extra ? '\n' + extra : '');
+  $('#eyeStatus').style.whiteSpace = 'pre-line';
+  $('#eyeStart').textContent = (E.on || E.loading) ? '■ 停止眼控' : '▶ 啟動眼控';
+}
+function openEyePanel(){ buildEyePanel(); updateStatus(); $('#eyeBg').classList.add('show'); }
+function closeEyePanel(){ $('#eyeBg').classList.remove('show'); if(E.on){ E.lastStep = performance.now(); E.shown = ''; } }
+$('#btnEye').addEventListener('click', openEyePanel);
+$('#eyeChip').addEventListener('click', openEyePanel);
+$('#eyeClose').addEventListener('click', closeEyePanel);
+$('#eyeStart').addEventListener('click', () => { if(E.on || E.loading) stopEye(); else startEye(); });
+$('#eyeCal').addEventListener('click', runCalibration);
+$('#eyeCalClear').addEventListener('click', () => { calib = null; try{ localStorage.removeItem('aac_eyecal_v1'); }catch(e){} updateStatus('已清除校正，改用預設值'); });
+$('#calibCancel').addEventListener('click', () => { if(E.cal) E.cal.cancelled = true; });
+document.querySelectorAll('#eyeSheet .pill[data-mode]').forEach(b => b.addEventListener('click', () => {
+  eyeCfg.mode = b.dataset.mode; saveEye(); syncMode(); E.shown = ''; E.level = 0; E.gi = 0; E.gEl = null;
+}));
+window.__aacEye = {start:startEye, stop:stopEye, state:E, cfg:eyeCfg};
+
 /* ---------- 啟動 ---------- */
 applySettings();
 renderSentence();
 renderTabs();
 renderGrid();
 if(!hasTTS) toast('此瀏覽器不支援語音朗讀，建議使用 Chrome 或 Safari');
+if(eyeCfg.autoStart && window.isSecureContext) startEye();
+// 離線快取（GitHub 網址開啟時才會啟用）
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 })();
 </script>
 </body>

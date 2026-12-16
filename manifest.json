@@ -1,0 +1,16 @@
+{
+  "name": "溝通字卡板（AAC）",
+  "short_name": "溝通板",
+  "description": "給無法說話病人的溝通字卡，支援語音朗讀與眼控",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9edf0",
+  "theme_color": "#c62828",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
