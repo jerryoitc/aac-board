@@ -1,6 +1,6 @@
 // 溝通字卡板：離線快取
 // 網頁本身「網路優先」（有更新就拿新的），其他檔案（辨識程式、模型、圖示）「快取優先」。
-const CACHE = 'aac-v2';
+const CACHE = 'aac-v4';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req.url, {cache:'no-cache', credentials:'same-origin'})
         .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })
         .catch(() => caches.match('./index.html'))
     );

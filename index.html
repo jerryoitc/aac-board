@@ -300,6 +300,7 @@ body.eyeon{padding-bottom:calc(70px + env(safe-area-inset-bottom));}
   #tabs{grid-template-columns:repeat(4,minmax(0,1fr));height:min(13vh,140px);}
   .tab{font-size:clamp(10px,min(2.6vw,2.2vh),22px);}
 }
+#ver{margin-left:auto;flex:none;font-size:clamp(10px,1.5vh,14px);color:var(--muted);opacity:.7;}
 @media (max-width:760px){ #settings .t{display:none;} }
 @media (orientation:landscape){
   #emergency{grid-template-columns:repeat(4,1fr);}
@@ -346,6 +347,7 @@ body.eyeon{padding-bottom:calc(70px + env(safe-area-inset-bottom));}
   <button class="pill" id="btnDark" aria-label="深色模式"><span class="i">🌙</span><span class="t"> 深色模式</span></button>
   <button class="pill" id="btnFull" aria-label="全螢幕">⛶<span class="t"> 全螢幕</span></button>
   <button class="pill" id="btnEye">👁 眼控</button>
+  <span id="ver">v4</span>
 </div>
 
 <!-- 3. 分類頁籤 -->
