@@ -258,6 +258,62 @@ body.eyeon .emg,body.eyeon .sbtn,body.eyeon .tab,body.eyeon .card,body.eyeon .zy
   #eyePrev{width:120px;font-size:13px;}
   #calibText{font-size:32px;}
 }
+
+/* ===== 單頁版面：整頁不捲動，依螢幕大小自動縮放 ===== */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;}
+body{position:fixed;inset:0;display:flex;flex-direction:column;padding:0 0 env(safe-area-inset-bottom);}
+body.eyeon{padding-bottom:calc(70px + env(safe-area-inset-bottom));}
+#emergency{position:relative;flex:0 0 auto;height:clamp(58px,11vh,112px);padding:clamp(4px,.8vh,10px) 12px;gap:clamp(6px,1vw,12px);border-bottom-width:3px;}
+.emg{min-height:0;height:100%;font-size:clamp(15px,min(2.5vw,3.1vh),30px);padding:2px 6px;gap:6px;}
+.emg .ico{font-size:1.25em;}
+#sentenceArea{flex:0 0 auto;height:clamp(84px,17vh,190px);padding:clamp(4px,.8vh,12px) 12px;gap:10px;}
+#sentence{min-height:0;max-height:none;height:100%;padding:6px 14px;font-size:36px;}
+#sentence .placeholder{font-size:.6em;}
+#sentenceBtns{width:clamp(140px,20vw,230px);gap:clamp(4px,.7vh,10px);}
+.sbtn{min-height:0;font-size:clamp(14px,min(2.2vw,2.6vh),27px);padding:0 4px;}
+#settings{flex:0 0 auto;flex-wrap:nowrap;overflow:hidden;padding:0 12px clamp(3px,.6vh,8px);gap:8px;font-size:clamp(13px,1.8vh,19px);}
+#settings .grp{flex:none;}
+.pill{min-height:0;height:clamp(32px,4.3vh,46px);padding:0 clamp(8px,1.2vw,16px);font-size:clamp(13px,1.8vh,19px);white-space:nowrap;flex:none;}
+#tabs{flex:0 0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:clamp(46px,8.5vh,84px);padding:0 12px clamp(4px,.8vh,10px);gap:clamp(5px,.8vw,10px);}
+.tab{min-height:0;height:100%;flex-direction:column;gap:1px;padding:2px 4px;line-height:1.12;font-size:clamp(13px,min(1.7vw,2.3vh),23px);}
+.tab .ico{font-size:1.15em;}
+#grid{flex:1 1 auto;min-height:0;overflow:hidden;padding:0 12px clamp(6px,1vh,12px);}
+.grid{display:grid;gap:var(--gap,12px);grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-template-rows:repeat(var(--rows,2),minmax(0,1fr));}
+.card{min-height:0;height:100%;padding:4px;gap:.12em;font-size:var(--lf,26px);border-radius:clamp(10px,1.5vh,18px);}
+.card .ico{font-size:var(--if,40px);}
+.card .lbl{line-height:1.15;overflow:hidden;}
+.pain .num{font-size:calc(var(--if,40px) * 1.3);}
+.pain .lbl{font-size:calc(var(--lf,26px) * .72);}
+.addcard .lbl + span{font-size:calc(var(--lf,26px) * .55) !important;}
+.emptyNote{grid-column:auto;font-size:calc(var(--lf,26px) * .62);display:flex;align-items:center;padding:4px;line-height:1.35;}
+.zy{min-height:0;height:100%;font-size:var(--zf,32px);padding:0;}
+.zy.wide{grid-column:span 2;font-size:calc(var(--zf,32px) * .55);}
+.eyefocus{transform:scale(1.03);}
+#eyeChip{bottom:calc(7px + env(safe-area-inset-bottom));height:56px;padding:4px 18px 4px 4px;font-size:clamp(14px,2.2vh,21px);max-width:calc(100vw - 260px);}
+#eyeRing{width:44px;height:44px;}
+#eyePrev{bottom:calc(7px + env(safe-area-inset-bottom));height:56px;width:236px;border-width:2px;}
+#eyePrev.show{display:flex;}
+#eyeVideo{width:75px;height:100%;aspect-ratio:auto;flex:none;}
+#eyePrev .meta{flex:1;padding:3px 8px;font-size:13px;line-height:1.3;}
+#eyePrev.mini{width:40px;height:30px;}
+@media (max-width:1000px){
+  #tabs{grid-template-columns:repeat(4,minmax(0,1fr));height:clamp(82px,13vh,140px);}
+  .tab{font-size:clamp(13px,min(2.6vw,2.2vh),22px);}
+}
+@media (max-width:760px){
+  #settings .t{display:none;}
+  #emergency{grid-template-columns:repeat(2,1fr);height:clamp(92px,15vh,150px);}
+  .emg{font-size:clamp(14px,min(4.6vw,2.6vh),24px);}
+  #sentenceArea{flex-direction:column;height:clamp(118px,20vh,210px);gap:6px;}
+  #sentence{flex:1 1 auto;}
+  #sentenceBtns{flex-direction:row;width:auto;flex:0 0 clamp(38px,5.5vh,58px);}
+  .sbtn{font-size:clamp(13px,min(4vw,2.3vh),22px);}
+  #tabs{grid-template-columns:repeat(4,minmax(0,1fr));height:clamp(82px,13vh,130px);}
+  .tab{font-size:clamp(12px,min(3.6vw,2vh),20px);}
+  #eyePrev{width:150px;}
+  #eyePrev .meta{font-size:11px;padding:2px 5px;}
+  #eyeChip{max-width:calc(100vw - 175px);}
+}
 </style>
 </head>
 <body>
@@ -277,12 +333,12 @@ body.eyeon .emg,body.eyeon .sbtn,body.eyeon .tab,body.eyeon .card,body.eyeon .zy
 
 <!-- 設定列 -->
 <div id="settings">
-  <div class="grp">語速：
+  <div class="grp"><span class="t">語速：</span>
     <button class="pill" id="rateNormal">正常</button>
     <button class="pill" id="rateSlow">慢速</button>
   </div>
-  <button class="pill" id="btnDark">🌙 深色模式</button>
-  <button class="pill" id="btnFull">⛶ 全螢幕</button>
+  <button class="pill" id="btnDark" aria-label="深色模式"><span class="i">🌙</span><span class="t"> 深色模式</span></button>
+  <button class="pill" id="btnFull" aria-label="全螢幕">⛶<span class="t"> 全螢幕</span></button>
   <button class="pill" id="btnEye">👁 眼控</button>
 </div>
 
@@ -491,12 +547,12 @@ let tokens = []; // {t: 顯示文字, s: 朗讀文字, z: 是否為注音}
 function needSep(i){ return i > 0 && !(tokens[i].z && tokens[i-1].z); }
 function renderSentence(){
   const box = $('#sentence'); box.innerHTML = '';
-  if(!tokens.length){ box.appendChild(el('span', 'placeholder', '點選下方字卡，句子會出現在這裡')); return; }
+  if(!tokens.length) box.appendChild(el('span', 'placeholder', '點選下方字卡，句子會出現在這裡'));
   tokens.forEach((tk, i) => {
     if(needSep(i)) box.appendChild(el('span', 'sep', '，'));
     box.appendChild(el('span', i === tokens.length - 1 ? 'tok last' : 'tok', tk.t));
   });
-  box.scrollTop = box.scrollHeight;
+  fitSentence();
 }
 function sentenceSpeech(){
   let out = '';
@@ -592,35 +648,74 @@ function renderPain(g){
     });
     g.appendChild(b);
   }
-  g.appendChild(el('div', 'painNote', '1 分＝有一點痛　5 分＝中等疼痛　10 分＝痛到無法忍受'));
 }
 
+// 注音：聲母（藍框）、介音（紫框）、韻母（綠框）、聲調（橘底）排成一整面
 function renderZhuyin(g){
-  g.className = '';
-  const addSec = (title, buttons) => {
-    const sec = el('div', 'zysec'); sec.appendChild(el('h3', null, title));
-    const grid = el('div', 'zygrid'); buttons.forEach(b => grid.appendChild(b));
-    sec.appendChild(grid); g.appendChild(sec);
-  };
   ZHUYIN.forEach(group => {
-    const btns = Array.from(group.keys).map(k => {
+    Array.from(group.keys).forEach(k => {
       const b = el('button', 'zy ' + group.cls, k);
       b.addEventListener('click', ()=>{ if(!guard()) return; addToken(k, k, true); speak(k); pulse(b); });
-      return b;
+      g.appendChild(b);
     });
-    addSec(group.title + '（' + group.keys.length + '）', btns);
   });
-  const tb = TONES.map(t => {
+  TONES.forEach(t => {
     const b = el('button', 'zy tone', t.k);
     b.setAttribute('aria-label', t.name);
     b.addEventListener('click', ()=>{ if(!guard()) return; addToken(t.k, '', true); speak(t.name); pulse(b); });
-    return b;
+    g.appendChild(b);
   });
   const sp = el('button', 'zy tone wide', '空格／一聲');
   sp.addEventListener('click', ()=>{ if(!guard()) return; addToken('　', ' ', true); speak('空格'); pulse(sp); });
-  tb.push(sp);
-  addSec('聲調', tb);
+  g.appendChild(sp);
 }
+
+/* ---------- 自動排版：算出最大的格子，讓所有字卡剛好一頁放下 ---------- */
+function fitGrid(){
+  const g = $('#grid'); const kids = Array.from(g.children);
+  let n = 0; kids.forEach(k => { n += k.classList.contains('wide') ? 2 : 1; });
+  if(!n) return;
+  const cs = getComputedStyle(g);
+  const W = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = g.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if(W <= 0 || H <= 0) return;
+  const gap = Math.max(5, Math.min(16, Math.round(Math.min(W, H) / 55)));
+  const zy = settings.tab === 'zhuyin';
+  const ratio = zy ? 1 : 1.3; // 偏好的寬高比
+  let best = null;
+  for(let c = 1; c <= n; c++){
+    const r = Math.ceil(n / c);
+    const cw = (W - gap * (c - 1)) / c, ch = (H - gap * (r - 1)) / r;
+    if(cw <= 0 || ch <= 0) continue;
+    const score = Math.min(cw, ch * ratio);
+    if(!best || score > best.score + 0.5) best = {c:c, r:r, cw:cw, ch:ch, score:score};
+  }
+  if(!best) return;
+  const s = Math.min(best.cw, best.ch * 1.3);
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+  g.style.setProperty('--cols', best.c);
+  g.style.setProperty('--rows', best.r);
+  g.style.setProperty('--gap', gap + 'px');
+  g.style.setProperty('--lf', clampN(s * 0.16, 12, 58) + 'px');
+  g.style.setProperty('--if', clampN(Math.min(best.ch * 0.34, s * 0.3), 14, 96) + 'px');
+  g.style.setProperty('--zf', clampN(Math.min(best.cw, best.ch) * 0.52, 14, 52) + 'px');
+}
+// 句子太長時自動縮小字體，仍放不下才在框內捲動
+function fitSentence(){
+  const b = $('#sentence'); if(!b.clientHeight) return;
+  let fs = Math.max(18, Math.min(46, b.clientHeight * 0.36));
+  b.style.fontSize = fs + 'px';
+  while(b.scrollHeight > b.clientHeight + 2 && fs > 16){ fs -= 2; b.style.fontSize = fs + 'px'; }
+  b.scrollTop = b.scrollHeight;
+}
+function layout(){ fitGrid(); fitSentence(); }
+let layoutQueued = false;
+function queueLayout(){ if(layoutQueued) return; layoutQueued = true; requestAnimationFrame(()=>{ layoutQueued = false; layout(); }); }
+window.addEventListener('resize', queueLayout);
+window.addEventListener('orientationchange', ()=>setTimeout(layout, 300));
+if(window.visualViewport) window.visualViewport.addEventListener('resize', queueLayout);
+// 防止 iOS 拖曳整頁回彈
+document.addEventListener('touchmove', e => { if(!e.target.closest('#modalBg, #eyeBg, #sentence')) e.preventDefault(); }, {passive:false});
 
 function setupLongPress(target, ms, onLong, onShort){
   let timer = null, fired = false;
@@ -636,7 +731,7 @@ function setupLongPress(target, ms, onLong, onShort){
 }
 
 function renderCustom(g){
-  if(!customCards.length) g.appendChild(el('div', 'emptyNote', '尚未新增自訂字卡。請照護者長按下方「＋ 新增字卡」按鈕 1.5 秒來新增。'));
+  if(!customCards.length) g.appendChild(el('div', 'emptyNote', '尚未新增自訂字卡。請照護者按住「＋ 新增字卡」1.5 秒來新增。'));
   customCards.forEach(c => g.appendChild(makeCard({label:c.text, icon:c.icon || '⭐'})));
   const add = el('button', 'card addcard');
   add.appendChild(el('span', 'ico', '＋'));
@@ -654,6 +749,7 @@ function renderGrid(){
   else if(cat.id === 'pain') renderPain(g);
   else if(cat.id === 'zhuyin') renderZhuyin(g);
   else renderCustom(g);
+  fitGrid();
 }
 
 /* ---------- 自訂字卡管理 ---------- */
@@ -701,7 +797,8 @@ function applySettings(){
   $('#rateNormal').classList.toggle('on', !settings.slow);
   $('#rateSlow').classList.toggle('on', settings.slow);
   $('#btnDark').classList.toggle('on', settings.dark);
-  $('#btnDark').textContent = settings.dark ? '☀️ 淺色模式' : '🌙 深色模式';
+  $('#btnDark .i').textContent = settings.dark ? '☀️' : '🌙';
+  $('#btnDark .t').textContent = settings.dark ? ' 淺色模式' : ' 深色模式';
 }
 $('#rateNormal').addEventListener('click', ()=>{ settings.slow = false; saveSettings(); applySettings(); speak('正常語速'); });
 $('#rateSlow').addEventListener('click', ()=>{ settings.slow = true; saveSettings(); applySettings(); speak('慢速'); });
@@ -830,11 +927,6 @@ function allTargets(){
 
 /* ---- 畫面標示 ---- */
 function clearMarks(){ document.querySelectorAll('.eyefocus,.eyegrp').forEach(x => x.classList.remove('eyefocus', 'eyegrp')); }
-function inView(el){
-  if(el.closest('#emergency')) return true;
-  const r = el.getBoundingClientRect(), top = $('#emergency').getBoundingClientRect().bottom;
-  return r.top >= top && r.bottom <= window.innerHeight - 170;
-}
 let chipText = '';
 function setChip(t){ if(t !== chipText){ chipText = t; $('#eyeChipText').textContent = t; } }
 function setRing(p, state){
@@ -866,7 +958,6 @@ function render(groups){
   const key = say + '|' + E.level + '|' + E.gi + '|' + E.ii + '|' + eyeCfg.mode;
   if(key !== E.shown){
     E.shown = key;
-    if(target && !inView(target)) target.scrollIntoView({block:'nearest', behavior:'smooth'});
     if(eyeCfg.speakScan && say && !isShown('#alertBg')) speak(say);
   }
 }
@@ -1017,6 +1108,7 @@ function showEyeUI(on){
   $('#eyeChip').classList.toggle('show', on);
   $('#eyePrev').classList.toggle('show', on);
   $('#eyePrev').classList.toggle('mini', on && !eyeCfg.preview);
+  layout();
 }
 async function startEye(opts){
   opts = opts || {};
@@ -1179,6 +1271,8 @@ renderSentence();
 renderTabs();
 renderGrid();
 if(!hasTTS) toast('此瀏覽器不支援語音朗讀，建議使用 Chrome 或 Safari');
+layout();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
 if(eyeCfg.autoStart && window.isSecureContext) startEye();
 // 離線快取（GitHub 網址開啟時才會啟用）
 if('serviceWorker' in navigator && location.protocol === 'https:'){
